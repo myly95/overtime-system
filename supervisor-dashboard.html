@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supervisor - Overtime Opportunities</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 30px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 3px solid #f5576c;
+        }
+
+        h1 {
+            color: #333;
+            font-size: 2.5em;
+        }
+
+        .role-badge {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 15px 30px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #666;
+            transition: all 0.3s;
+        }
+
+        .tab:hover {
+            color: #f5576c;
+        }
+
+        .tab.active {
+            color: #f5576c;
+            border-bottom-color: #f5576c;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+            font-size: 0.95em;
+        }
+
+        input, select, textarea {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #f5576c;
+            box-shadow: 0 0 0 3px rgba(245, 87, 108, 0.1);
+        }
+
+        .date-range {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.1em;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+            padding: 10px 20px;
+            font-size: 0.9em;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+            padding: 10px 20px;
+            font-size: 0.9em;
+        }
+
+        .btn-edit {
+            background: #ffc107;
+            color: #333;
+            padding: 8px 16px;
+            font-size: 0.85em;
+        }
+
+        .opportunities-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .opportunity-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .opportunity-card:hover {
+            border-color: #f5576c;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+            transform: translateY(-5px);
+        }
+
+        .opportunity-card.closed {
+            opacity: 0.6;
+            background: #f8f9fa;
+        }
+
+        .card-status {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .status-open {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-closed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .card-header {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .card-title {
+            font-size: 1.4em;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .card-subtitle {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .card-details {
+            margin-bottom: 15px;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            color: #555;
+        }
+
+        .detail-icon {
+            width: 24px;
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+
+        .card-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #f5576c;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: space-between;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        thead {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: left;
+        }
+
+        th {
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9em;
+            letter-spacing: 0.5px;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #e0e0e0;
+            transition: background 0.3s;
+        }
+
+        tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .google-sheets-config {
+            background: #fff3cd;
+            border: 2px solid #ffc107;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .google-sheets-config h3 {
+            color: #856404;
+            margin-bottom: 15px;
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 5px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f093fb 0%, #f5576c 100%);
+            transition: width 0.3s;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-state-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>👔 Supervisor Dashboard</h1>
+            <div class="role-badge">🔑 Supervisor Access</div>
+        </div>
+
+        <div class="google-sheets-config">
+            <h3>🔗 Configuration Google Sheets</h3>
+            <input type="text" id="webhookUrl" placeholder="Collez l'URL de votre Web App Google Sheets ici">
+        </div>
+
+        <div id="message" class="message"></div>
+
+        <div class="tabs">
+            <button class="tab active" onclick="switchTab('create')">➕ Créer Opportunité</button>
+            <button class="tab" onclick="switchTab('manage')">📋 Gérer Opportunités</button>
+            <button class="tab" onclick="switchTab('signups')">👥 Inscriptions</button>
+        </div>
+
+        <!-- TAB 1: Créer une opportunité -->
+        <div id="tab-create" class="tab-content active">
+            <div class="form-section">
+                <h2 style="margin-bottom: 20px; color: #f5576c;">➕ Créer une nouvelle opportunité d'overtime</h2>
+                
+                <form id="opportunityForm">
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label for="oppTitle">Titre de l'opportunité *</label>
+                            <input type="text" id="oppTitle" required placeholder="Ex: Production Weekend Overtime">
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label for="oppDescription">Description</label>
+                            <textarea id="oppDescription" placeholder="Détails sur l'opportunité, tâches à accomplir, etc."></textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="oppDepartment">Département *</label>
+                            <select id="oppDepartment" required>
+                                <option value="">Sélectionner...</option>
+                                <option value="Outbound">Outbound</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="oppFunction">Fonction requise *</label>
+                            <select id="oppFunction" required>
+                                <option value="">Sélectionner...</option>
+                                <option value="Any">Toutes fonctions</option>
+                                <option value="Pick">Pick</option>
+                                <option value="Pack">Pack</option>
+                                <option value="Replen">Replen</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="oppShift">Quart de travail *</label>
+                            <select id="oppShift" required onchange="updateHoursBasedOnShift()">
+                                <option value="">Sélectionner...</option>
+                                <option value="6 hrs (6:00 PM - 12:00 AM)">6 hrs (6:00 PM - 12:00 AM)</option>
+                                <option value="8 hrs (6:00 PM - 2:00 AM)">8 hrs (6:00 PM - 2:00 AM)</option>
+                                <option value="10 hrs (6:00 PM - 4:30 AM)">10 hrs (6:00 PM - 4:30 AM)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="oppHours">Heures par jour *</label>
+                            <input type="number" id="oppHours" required min="1" max="16" step="0.5" value="6" readonly style="background-color: #e9ecef;">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="oppStartDate">Date de début *</label>
+                            <input type="date" id="oppStartDate" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="oppEndDate">Date de fin *</label>
+                            <input type="date" id="oppEndDate" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="oppPositions">Nombre de positions *</label>
+                            <input type="number" id="oppPositions" required min="1" value="5">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="oppDeadline">Date limite d'inscription *</label>
+                            <input type="datetime-local" id="oppDeadline" required>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; justify-content: center; margin-top: 25px;">
+                        <button type="submit" class="btn-primary">✓ Publier l'opportunité</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- TAB 2: Gérer les opportunités -->
+        <div id="tab-manage" class="tab-content">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                <h2 style="color: #f5576c;">📋 Opportunités publiées</h2>
+                <div class="filters">
+                    <div class="filter-group">
+                        <select id="filterStatus" onchange="filterOpportunities()">
+                            <option value="all">Tous les statuts</option>
+                            <option value="open">Ouvert</option>
+                            <option value="closed">Fermé</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <select id="filterDepartment" onchange="filterOpportunities()">
+                            <option value="all">Tous les départements</option>
+                            <option value="Outbound">Outbound</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <div id="opportunitiesGrid" class="opportunities-grid">
+                <!-- Les cartes d'opportunités seront insérées ici -->
+            </div>
+        </div>
+
+        <!-- TAB 3: Voir les inscriptions -->
+        <div id="tab-signups" class="tab-content">
+            <h2 style="margin-bottom: 25px; color: #f5576c;">👥 Inscriptions aux opportunités</h2>
+            
+            <div style="margin-bottom: 20px;">
+                <select id="signupFilter" onchange="filterSignups()" style="padding: 10px; border-radius: 8px; border: 2px solid #ddd;">
+                    <option value="all">Toutes les opportunités</option>
+                </select>
+            </div>
+
+            <div style="overflow-x: auto;">
+                <table id="signupsTable">
+                    <thead>
+                        <tr>
+                            <th>Opportunité</th>
+                            <th>Employee</th>
+                            <th>Status</th>
+                            <th>Primary Function</th>
+                            <th>Dates</th>
+                            <th>Total Hours</th>
+                            <th>Inscrit le</th>
+                        </tr>
+                    </thead>
+                    <tbody id="signupsTableBody">
+                        <!-- Les données seront insérées ici -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Stockage des données
+        let opportunities = JSON.parse(localStorage.getItem('opportunities')) || [];
+        let signups = JSON.parse(localStorage.getItem('signups')) || [];
+
+        // Fonction pour mettre à jour les heures automatiquement selon le quart
+        function updateHoursBasedOnShift() {
+            const shift = document.getElementById('oppShift').value;
+            const hoursInput = document.getElementById('oppHours');
+            
+            if (shift.includes('6 hrs')) {
+                hoursInput.value = 6;
+            } else if (shift.includes('8 hrs')) {
+                hoursInput.value = 8;
+            } else if (shift.includes('10 hrs')) {
+                hoursInput.value = 10;
+            }
+        }
+
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.className = `message ${type}`;
+            messageDiv.style.display = 'block';
+            
+            setTimeout(() => {
+                messageDiv.style.display = 'none';
+            }, 5000);
+        }
+
+        function switchTab(tabName) {
+            // Masquer tous les onglets
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+
+            // Afficher l'onglet sélectionné
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+            event.target.classList.add('active');
+
+            // Rafraîchir les données selon l'onglet
+            if (tabName === 'manage') {
+                displayOpportunities();
+            } else if (tabName === 'signups') {
+                displaySignups();
+            }
+        }
+
+        // Définir les dates min/max
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('oppStartDate').min = today;
+        document.getElementById('oppEndDate').min = today;
+
+        // Soumettre une nouvelle opportunité
+        document.getElementById('opportunityForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const startDate = new Date(document.getElementById('oppStartDate').value);
+            const endDate = new Date(document.getElementById('oppEndDate').value);
+            const deadline = new Date(document.getElementById('oppDeadline').value);
+
+            if (endDate < startDate) {
+                showMessage('⚠️ La date de fin doit être après la date de début', 'error');
+                return;
+            }
+
+            if (deadline > startDate) {
+                showMessage('⚠️ La date limite d\'inscription doit être avant la date de début', 'error');
+                return;
+            }
+
+            // Calculer le nombre de jours
+            const days = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24)) + 1;
+            const hours = parseFloat(document.getElementById('oppHours').value);
+            const totalHours = days * hours;
+
+            const opportunity = {
+                id: Date.now().toString(),
+                title: document.getElementById('oppTitle').value,
+                description: document.getElementById('oppDescription').value,
+                department: document.getElementById('oppDepartment').value,
+                function: document.getElementById('oppFunction').value,
+                shift: document.getElementById('oppShift').value,
+                hoursPerDay: hours,
+                startDate: document.getElementById('oppStartDate').value,
+                endDate: document.getElementById('oppEndDate').value,
+                positions: parseInt(document.getElementById('oppPositions').value),
+                deadline: document.getElementById('oppDeadline').value,
+                days: days,
+                totalHours: totalHours,
+                signedUp: 0,
+                status: 'open',
+                createdAt: new Date().toISOString()
+            };
+
+            opportunities.push(opportunity);
+            localStorage.setItem('opportunities', JSON.stringify(opportunities));
+
+            // Envoyer à Google Sheets
+            await sendOpportunityToSheets(opportunity);
+
+            // Déclencher un événement de synchronisation pour l'employee portal
+            triggerSync();
+
+            showMessage('✓ Opportunité créée avec succès!', 'success');
+            this.reset();
+            
+            // Mettre à jour le filtre des inscriptions
+            updateSignupFilter();
+        });
+
+        // Fonction pour déclencher la synchronisation entre dashboards
+        function triggerSync() {
+            // Mettre à jour le timestamp de dernière modification
+            localStorage.setItem('opportunitiesLastUpdate', Date.now().toString());
+            
+            // Déclencher un événement storage pour notifier les autres onglets
+            window.dispatchEvent(new Event('storage'));
+        }
+
+        async function sendOpportunityToSheets(opportunity) {
+            const webhookUrl = document.getElementById('webhookUrl').value.trim();
+            
+            if (!webhookUrl) {
+                return;
+            }
+
+            try {
+                await fetch(webhookUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        type: 'opportunity',
+                        data: opportunity
+                    })
+                });
+            } catch (error) {
+                console.error('Erreur:', error);
+            }
+        }
+
+        function displayOpportunities() {
+            const grid = document.getElementById('opportunitiesGrid');
+            const filterStatus = document.getElementById('filterStatus').value;
+            const filterDept = document.getElementById('filterDepartment').value;
+
+            let filteredOpps = opportunities.filter(opp => {
+                const statusMatch = filterStatus === 'all' || opp.status === filterStatus;
+                const deptMatch = filterDept === 'all' || opp.department === filterDept;
+                return statusMatch && deptMatch;
+            });
+
+            if (filteredOpps.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1 / -1;">
+                        <div class="empty-state-icon">📭</div>
+                        <h3>Aucune opportunité trouvée</h3>
+                        <p>Créez votre première opportunité d'overtime</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filteredOpps.map(opp => {
+                const fillPercentage = opp.positions > 0 ? (opp.signedUp / opp.positions * 100) : 0;
+                const isExpired = new Date(opp.deadline) < new Date();
+                const status = isExpired ? 'closed' : opp.status;
+
+                return `
+                    <div class="opportunity-card ${status === 'closed' ? 'closed' : ''}">
+                        <span class="card-status status-${status}">
+                            ${status === 'open' ? '🟢 Ouvert' : '🔴 Fermé'}
+                        </span>
+                        
+                        <div class="card-header">
+                            <div class="card-title">${opp.title}</div>
+                            <div class="card-subtitle">${opp.department} - ${opp.function}</div>
+                        </div>
+
+                        ${opp.description ? `<p style="color: #666; margin-bottom: 15px;">${opp.description}</p>` : ''}
+
+                        <div class="card-details">
+                            <div class="detail-item">
+                                <span class="detail-icon">📅</span>
+                                <span>${new Date(opp.startDate).toLocaleDateString('fr-FR')} - ${new Date(opp.endDate).toLocaleDateString('fr-FR')}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">🕐</span>
+                                <span>${opp.shift}</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">⏱️</span>
+                                <span>${opp.hoursPerDay}h/jour × ${opp.days} jours = ${opp.totalHours}h total</span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-icon">⏰</span>
+                                <span>Limite: ${new Date(opp.deadline).toLocaleString('fr-FR')}</span>
+                            </div>
+                        </div>
+
+                        <div class="card-stats">
+                            <div class="stat-item">
+                                <div class="stat-value">${opp.signedUp}</div>
+                                <div class="stat-label">Inscrits</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-value">${opp.positions}</div>
+                                <div class="stat-label">Positions</div>
+                            </div>
+                        </div>
+
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${fillPercentage}%"></div>
+                        </div>
+                        <div style="text-align: center; margin-top: 5px; font-size: 0.85em; color: #666;">
+                            ${fillPercentage.toFixed(0)}% rempli
+                        </div>
+
+                        <div class="card-actions">
+                            <button class="btn-edit" onclick="editOpportunity('${opp.id}')">✏️ Modifier</button>
+                            ${opp.status === 'open' ? 
+                                `<button class="btn-danger" onclick="closeOpportunity('${opp.id}')">🔒 Fermer</button>` :
+                                `<button class="btn-success" onclick="reopenOpportunity('${opp.id}')">🔓 Réouvrir</button>`
+                            }
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function filterOpportunities() {
+            displayOpportunities();
+        }
+
+        function closeOpportunity(id) {
+            if (confirm('Êtes-vous sûr de vouloir fermer cette opportunité?')) {
+                const opp = opportunities.find(o => o.id === id);
+                if (opp) {
+                    opp.status = 'closed';
+                    localStorage.setItem('opportunities', JSON.stringify(opportunities));
+                    triggerSync();
+                    displayOpportunities();
+                    showMessage('✓ Opportunité fermée', 'success');
+                }
+            }
+        }
+
+        function reopenOpportunity(id) {
+            const opp = opportunities.find(o => o.id === id);
+            if (opp) {
+                opp.status = 'open';
+                localStorage.setItem('opportunities', JSON.stringify(opportunities));
+                triggerSync();
+                displayOpportunities();
+                showMessage('✓ Opportunité réouverte', 'success');
+            }
+        }
+
+        function editOpportunity(id) {
+            showMessage('⚠️ Fonction de modification à venir', 'error');
+        }
+
+        function updateSignupFilter() {
+            const select = document.getElementById('signupFilter');
+            select.innerHTML = '<option value="all">Toutes les opportunités</option>' +
+                opportunities.map(opp => 
+                    `<option value="${opp.id}">${opp.title}</option>`
+                ).join('');
+        }
+
+        function displaySignups() {
+            const tbody = document.getElementById('signupsTableBody');
+            const filter = document.getElementById('signupFilter').value;
+
+            let filteredSignups = signups;
+            if (filter !== 'all') {
+                filteredSignups = signups.filter(s => s.opportunityId === filter);
+            }
+
+            if (filteredSignups.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 40px; color: #999;">
+                            Aucune inscription pour le moment
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filteredSignups.map(signup => {
+                const opp = opportunities.find(o => o.id === signup.opportunityId);
+                return `
+                    <tr>
+                        <td><strong>${opp ? opp.title : 'N/A'}</strong></td>
+                        <td>${signup.employee}</td>
+                        <td>${signup.status}</td>
+                        <td>${signup.primaryFunction}</td>
+                        <td>${signup.dates.join(', ')}</td>
+                        <td><strong>${signup.totalHours}h</strong></td>
+                        <td>${new Date(signup.timestamp).toLocaleString('fr-FR')}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterSignups() {
+            displaySignups();
+        }
+
+        // Initialisation
+        updateSignupFilter();
+        displayOpportunities();
+    </script>
+</body>
+</html>
